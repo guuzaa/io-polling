@@ -20,12 +20,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
         include:
           - os: ubuntu-latest
             install: sudo apt-get update && sudo apt-get install -y ninja-build liburing-dev
           - os: macos-latest
             install: brew install ninja
+          - os: windows-latest
+            install: choco install ninja
 
     steps:
       - uses: actions/checkout@v4
@@ -40,4 +42,9 @@ jobs:
         run: cmake --build build
 
       - name: Test
+        if: runner.os != 'Windows'
         run: bash tests/run_tests.sh build
+
+      - name: Test (Windows)
+        if: runner.os == 'Windows'
+        run: pwsh -File tests/run_tests.ps1 build
